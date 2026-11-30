@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: mdni-api
+    name: morosidad-ia-marketing-api
     runtime: python
     plan: free
     rootDir: backend
@@ -10,21 +10,13 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: "3.11.11"
-      - key: DATABASE_URL
-        fromDatabase:
-          name: mdni-db
-          property: connectionString
+      - key: DEMO_MODE
+        value: "1"
       - key: SECRET_KEY
         generateValue: true
       - key: MODEL_PATH
         value: models/modelo_seleccionado.pkl
-      - key: ALLOWED_ORIGINS
-        sync: false
       - key: JWT_EXPIRE_MINUTES
         value: "480"
-
-databases:
-  - name: mdni-db
-    plan: free
-    databaseName: mdni
-    user: mdni
+      - key: ALLOWED_ORIGINS
+        sync: false

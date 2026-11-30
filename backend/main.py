@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import ALLOWED_ORIGINS, DATABASE_URL, FALLBACK_XLSX, MODEL_PATH
 from app.database import ensure_audit_table, use_database
 from app.services.predictions import ensure_predictions_if_needed
-from app.routers import auth, cargas, contribuyentes, dashboard, guias, predicciones, upload, usuarios
+from app.routers import auth, campanas, cargas, contribuyentes, dashboard, guias, predicciones, upload, usuarios
 
 
 def _warmup_predictions() -> None:
@@ -30,9 +30,9 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="MDNI Sistema de Morosidad Tributaria",
-    description="API REST - Municipalidad Distrital de Nuevo Imperial",
-    version="2.0.0",
+    title="Morosidad + IA Marketing Digital de Cobranza",
+    description="API REST académica — predicción de morosidad + campañas de cobranza con IA",
+    version="2.1.0",
     lifespan=lifespan,
 )
 
@@ -48,6 +48,7 @@ app.include_router(auth.router)
 app.include_router(dashboard.router)
 app.include_router(contribuyentes.router)
 app.include_router(predicciones.router)
+app.include_router(campanas.router)
 app.include_router(upload.router)
 app.include_router(cargas.router)
 app.include_router(usuarios.router)
@@ -56,6 +57,8 @@ app.include_router(guias.router)
 
 @app.get("/api/health")
 def health_check():
+    from app.config import GROQ_API_KEY, demo_mode_enabled
+
     db_ok = use_database()
     return {
         "status": "ok",
@@ -63,7 +66,9 @@ def health_check():
         "database_url": DATABASE_URL.split("@")[-1] if "@" in DATABASE_URL else "configured",
         "fallback_xlsx_exists": FALLBACK_XLSX.exists(),
         "model_exists": MODEL_PATH.exists(),
-        "version": "2.0.0",
+        "demo_mode": demo_mode_enabled(db_ok),
+        "llm_groq": bool(GROQ_API_KEY),
+        "version": "2.1.0",
     }
 
 

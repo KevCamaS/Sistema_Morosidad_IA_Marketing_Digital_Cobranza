@@ -138,7 +138,10 @@ def _try_connect() -> bool:
     if _db_available is not None:
         return _db_available
     try:
-        _engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+        connect_args = {}
+        if DATABASE_URL.startswith("postgresql"):
+            connect_args = {"connect_timeout": 2}
+        _engine = create_engine(DATABASE_URL, pool_pre_ping=True, connect_args=connect_args)
         with _engine.connect() as conn:
             conn.execute(text("SELECT 1"))
         _SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=_engine)

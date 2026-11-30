@@ -11,8 +11,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import JWTError, jwt
 from sqlalchemy.orm import Session
 
-from app.config import JWT_ALGORITHM, JWT_EXPIRE_MINUTES, SECRET_KEY
-from app.database import Usuario, get_db_session
+from app.config import JWT_ALGORITHM, JWT_EXPIRE_MINUTES, SECRET_KEY, demo_mode_enabled
+from app.database import Usuario, get_db, use_database
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -37,7 +37,7 @@ def decode_token(token: str) -> dict[str, Any]:
 
 def get_current_user(
     creds: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-    db: Session = Depends(get_db_session),
+    db: Session | None = Depends(get_db),
 ) -> Usuario:
     if creds is None or not creds.credentials:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token requerido")
@@ -49,10 +49,19 @@ def get_current_user(
     except JWTError as exc:
         raise HTTPException(status_code=401, detail="Token invalido o expirado") from exc
 
-    user = db.query(Usuario).filter(Usuario.username == username, Usuario.activo.is_(True)).first()
-    if not user:
-        raise HTTPException(status_code=401, detail="Usuario no encontrado o inactivo")
-    return user
+    if db is not None:
+        user = db.query(Usuario).filter(Usuario.username == username, Usuario.activo.is_(True)).first()
+        if user:
+            return user
+
+    if demo_mode_enabled(use_database()):
+        from app.demo_users import get_demo_user
+
+        demo = get_demo_user(username)
+        if demo:
+            return demo  # type: ignore[return-value]
+
+    raise HTTPException(status_code=401, detail="Usuario no encontrado o inactivo")
 
 
 def require_roles(*roles: str):

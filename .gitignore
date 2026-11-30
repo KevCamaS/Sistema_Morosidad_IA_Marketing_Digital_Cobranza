@@ -11,8 +11,12 @@ uploads/
 .DS_Store
 Thumbs.db
 
-# No subir datos sensibles
+# No subir datos sensibles / runtime
 *.xlsx
 *.pkl
 !backend/models/modelo_seleccionado.pkl
 !backend/data/.gitkeep
+!backend/data/datos_limpios_post_etl.xlsx
+!backend/data/campanas_resultados_sinteticos.xlsx
+backend/data/campanas_store.json
+backend/uploads/

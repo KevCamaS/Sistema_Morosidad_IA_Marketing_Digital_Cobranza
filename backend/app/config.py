@@ -33,9 +33,26 @@ ALLOWED_ORIGINS = [
     if o.strip()
 ]
 
+# Demo mode: auto = enable when PostgreSQL is unreachable
+DEMO_MODE_ENV = os.getenv("DEMO_MODE", "auto").strip().lower()
+
+# Optional free LLM (Groq). Without key, template personalization is used.
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
+GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant").strip()
+
 ROLES = (
     "GERENTE_RENTAS",
     "FISCALIZACION",
     "RECAUDACION",
     "COACTIVO",
 )
+
+
+def demo_mode_enabled(db_connected: bool | None = None) -> bool:
+    if DEMO_MODE_ENV in {"1", "true", "yes", "on"}:
+        return True
+    if DEMO_MODE_ENV in {"0", "false", "no", "off"}:
+        return False
+    if db_connected is None:
+        return True
+    return not db_connected

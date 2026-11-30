@@ -35,6 +35,13 @@ export const NAV_ITEMS = [
     description: 'Modelo ML de morosidad',
   },
   {
+    id: 'campanas',
+    to: '/campanas',
+    label: 'Campañas IA',
+    icon: '📣',
+    description: 'Segmentar, personalizar y medir cobranza',
+  },
+  {
     id: 'cargar-datos',
     to: '/cargar-datos',
     label: 'Cargar datos',
@@ -59,9 +66,9 @@ export const NAV_ITEMS = [
 
 /** Módulos visibles por rol — vistas independientes según perfil */
 export const ROLE_PERMISSIONS = {
-  [ROLES.GERENTE_RENTAS]: ['dashboard', 'predicciones', 'cargar-datos', 'contribuyentes', 'administracion'],
-  [ROLES.FISCALIZACION]: ['dashboard', 'predicciones', 'contribuyentes'],
-  [ROLES.RECAUDACION]: ['dashboard', 'contribuyentes'],
+  [ROLES.GERENTE_RENTAS]: ['dashboard', 'predicciones', 'campanas', 'cargar-datos', 'contribuyentes', 'administracion'],
+  [ROLES.FISCALIZACION]: ['dashboard', 'predicciones', 'campanas', 'contribuyentes'],
+  [ROLES.RECAUDACION]: ['dashboard', 'campanas', 'contribuyentes'],
   [ROLES.COACTIVO]: ['dashboard', 'predicciones'],
 };
 
@@ -74,6 +81,7 @@ export const ASSIGNABLE_ROLES = [
 export const PAGE_TITLES = {
   '/': 'Panel principal de recaudación',
   '/predicciones': 'Predicciones de morosidad',
+  '/campanas': 'Campañas IA de cobranza',
   '/cargar-datos': 'Carga de datos Excel',
   '/contribuyentes': 'Registro de contribuyentes',
   '/administracion': 'Administración del sistema',
