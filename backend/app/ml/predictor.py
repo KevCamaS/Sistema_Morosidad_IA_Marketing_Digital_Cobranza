@@ -95,12 +95,21 @@ def predict_batch(df: pd.DataFrame, model_path: Path | str | None = None) -> lis
     results: list[dict[str, Any]] = []
     for idx, prob in enumerate(probas):
         p = round(float(prob), 4)
-        results.append(
-            {
-                "contribuyente_id": int(feat_df.iloc[idx]["contribuyente_id"]),
-                "probabilidad": p,
-                "nivel_riesgo": _risk_level(p),
-                "modelo_version": model_name,
-            }
-        )
+        row = feat_df.iloc[idx]
+        item: dict[str, Any] = {
+            "contribuyente_id": int(row["contribuyente_id"]),
+            "probabilidad": p,
+            "nivel_riesgo": _risk_level(p),
+            "modelo_version": model_name,
+        }
+        # Enrich for demo/API without PostgreSQL join
+        for src, dst in (
+            ("nombre_contribuyente", "nombre_contribuyente"),
+            ("dni_ruc", "dni_ruc"),
+            ("zona", "zona"),
+            ("deuda_total", "deuda_total"),
+        ):
+            if src in feat_df.columns and pd.notna(row.get(src)):
+                item[dst] = row[src]
+        results.append(item)
     return results

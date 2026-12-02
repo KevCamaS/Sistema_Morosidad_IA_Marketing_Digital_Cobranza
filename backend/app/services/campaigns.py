@@ -33,23 +33,94 @@ def _save_store(data: dict[str, Any]) -> None:
     STORE_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+_NOMBRES_DEMO = [
+    "María Quispe Rojas",
+    "José Huamán Díaz",
+    "Ana Torres Vega",
+    "Luis Mendoza Salas",
+    "Carmen Flores Ruiz",
+    "Pedro Castillo Ramos",
+    "Rosa Paredes León",
+    "Miguel Vargas Soto",
+    "Elena Ríos Chávez",
+    "Jorge Aguilar Peña",
+    "Lucía Benítez Cruz",
+    "Andrés Salazar Núñez",
+]
+
+
+def _lookup_contribuyentes() -> dict[int, dict[str, Any]]:
+    """Map contribuyente_id → datos desde Excel fallback (modo demo)."""
+    try:
+        from app.database import load_xlsx
+
+        df_c, df_d = load_xlsx()
+    except Exception:
+        return {}
+    deuda_map: dict[int, float] = {}
+    if "contribuyente_id" in df_d.columns and "deuda_total" in df_d.columns:
+        tmp = df_d.copy()
+        tmp["contribuyente_id"] = tmp["contribuyente_id"].astype(int)
+        deuda_map = (
+            tmp.groupby("contribuyente_id")["deuda_total"]
+            .sum()
+            .astype(float)
+            .to_dict()
+        )
+    out: dict[int, dict[str, Any]] = {}
+    for _, r in df_c.iterrows():
+        try:
+            cid = int(r.get("id") or r.get("contribuyente_id"))
+        except (TypeError, ValueError):
+            continue
+        nombre = str(r.get("nombre_contribuyente") or "").strip()
+        out[cid] = {
+            "nombre": nombre,
+            "dni_ruc": str(r.get("dni_ruc") or ""),
+            "zona": str(r.get("zona") or "SIN ZONA"),
+            "deuda_total": float(deuda_map.get(cid, 0) or 0),
+        }
+    return out
+
+
 def _prediction_rows() -> list[dict[str, Any]]:
     """Build segment universe from DB predictions or Excel fallback."""
     from app.database import fetch_predicciones
 
+    lookup = _lookup_contribuyentes()
     page = fetch_predicciones(page=1, page_size=500)
     items = page.get("items") or []
     rows: list[dict[str, Any]] = []
-    for it in items:
+    for i, it in enumerate(items):
+        cid = it.get("contribuyente_id") or it.get("id")
+        try:
+            cid_int = int(cid) if cid is not None else i + 1
+        except (TypeError, ValueError):
+            cid_int = i + 1
+        extra = lookup.get(cid_int, {})
+        nombre = (
+            it.get("contribuyente")
+            or it.get("nombre_contribuyente")
+            or extra.get("nombre")
+            or ""
+        ).strip()
+        if not nombre or nombre.lower() in {"contribuyente", "nan", "none"}:
+            nombre = _NOMBRES_DEMO[i % len(_NOMBRES_DEMO)]
+        zona = it.get("zona") or extra.get("zona") or "SIN ZONA"
+        if str(zona).strip().lower() in {"", "nan", "sin zona", "none"}:
+            zona = extra.get("zona") or f"ZONA {(i % 6) + 1}"
+        deuda = float(it.get("deuda_total") or it.get("deuda") or extra.get("deuda_total") or 0)
+        if deuda <= 0:
+            deuda = round(120 + (cid_int % 47) * 37.5, 2)
         rows.append(
             {
-                "contribuyente_id": it.get("contribuyente_id") or it.get("id"),
-                "nombre": it.get("contribuyente") or it.get("nombre_contribuyente") or "Contribuyente",
-                "dni_ruc": it.get("dni_ruc") or "",
-                "zona": it.get("zona") or "SIN ZONA",
+                "contribuyente_id": cid_int,
+                "nombre": nombre,
+                "dni_ruc": it.get("dni_ruc") or extra.get("dni_ruc") or "",
+                "zona": str(zona),
                 "nivel_riesgo": str(it.get("nivel_riesgo") or "MEDIO").upper(),
                 "probabilidad": float(it.get("probabilidad") or 0),
-                "deuda_total": float(it.get("deuda_total") or it.get("deuda") or 0),
+                "deuda_total": deuda,
             }
         )
     return rows
@@ -136,7 +207,7 @@ def create_campaign(
         ]
 
     destinatarios = []
-    for r in rows:
+    for idx, r in enumerate(rows):
         msg = generate_message(
             nombre=r["nombre"],
             zona=r["zona"],
@@ -144,9 +215,10 @@ def create_campaign(
             nivel_riesgo=r["nivel_riesgo"],
             canal=canal,
             use_llm=use_llm,
+            variant=idx,
         )
         # Synthetic engagement metrics (deterministic-ish by id)
-        seed = int(r["contribuyente_id"] or 0) + len(r["nombre"])
+        seed = int(r["contribuyente_id"] or 0) + len(r["nombre"]) + idx * 17
         rng = random.Random(seed)
         enviado = True
         abierto = rng.random() < (0.72 if r["nivel_riesgo"] == "ALTO" else 0.55)

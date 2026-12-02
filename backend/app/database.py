@@ -644,6 +644,8 @@ def fetch_merged_features() -> pd.DataFrame:
                 [
                     {
                         "id": r.id,
+                        "nombre_contribuyente": r.nombre_contribuyente,
+                        "dni_ruc": r.dni_ruc,
                         "tipo_contribuyente": r.tipo_contribuyente,
                         "zona": r.zona,
                         "tipo_predio": r.tipo_predio,
@@ -677,19 +679,21 @@ def fetch_merged_features() -> pd.DataFrame:
             db.close()
     else:
         df_c, df_d = load_xlsx()
+    cols_c = [
+        "id",
+        "tipo_contribuyente",
+        "zona",
+        "tipo_predio",
+        "valor_autoavaluo",
+        "n_predios",
+        "origen_datos",
+        "telefono",
+    ]
+    for optional in ("nombre_contribuyente", "dni_ruc"):
+        if optional in df_c.columns:
+            cols_c.append(optional)
     df = df_d.merge(
-        df_c[
-            [
-                "id",
-                "tipo_contribuyente",
-                "zona",
-                "tipo_predio",
-                "valor_autoavaluo",
-                "n_predios",
-                "origen_datos",
-                "telefono",
-            ]
-        ],
+        df_c[[c for c in cols_c if c in df_c.columns]],
         left_on="contribuyente_id",
         right_on="id",
         how="left",
@@ -746,6 +750,11 @@ def save_predictions(records: list[dict[str, Any]], modelo_version: str) -> list
                 "nivel_riesgo": rec["nivel_riesgo"],
                 "modelo_version": modelo_version,
                 "fecha_prediccion": now.isoformat(),
+                "contribuyente": rec.get("nombre_contribuyente") or rec.get("contribuyente"),
+                "nombre_contribuyente": rec.get("nombre_contribuyente") or rec.get("contribuyente"),
+                "dni_ruc": rec.get("dni_ruc"),
+                "zona": rec.get("zona") or "Sin zona",
+                "deuda_total": float(rec.get("deuda_total") or 0),
             }
             _memory_predictions.append(item)
             saved.append(item)

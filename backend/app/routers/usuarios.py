@@ -7,7 +7,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.auth import hash_password, require_roles
-from app.database import HistorialAcceso, Usuario, get_db_session
+from app.config import demo_mode_enabled
+from app.database import HistorialAcceso, Usuario, get_db, get_db_session, use_database
+from app.demo_users import _ensure as ensure_demo_users
 
 router = APIRouter(prefix="/api/usuarios", tags=["usuarios"])
 
@@ -57,20 +59,44 @@ class AccessLogOut(BaseModel):
         from_attributes = True
 
 
+def _demo_user_list() -> list[UserOut]:
+    users = ensure_demo_users()
+    return [
+        UserOut(
+            id=u.id,
+            username=u.username,
+            nombre_completo=u.nombre_completo,
+            rol=u.rol,
+            activo=u.activo,
+            created_at=datetime.utcnow(),
+        )
+        for u in users.values()
+    ]
+
+
 @router.get("", response_model=list[UserOut])
 def list_users(
-    db: Session = Depends(get_db_session),
+    db: Session | None = Depends(get_db),
     _: Usuario = Depends(require_roles(MANAGER_ROLE)),
 ):
-    return db.query(Usuario).order_by(Usuario.id).all()
+    if db is not None:
+        return db.query(Usuario).order_by(Usuario.id).all()
+    if demo_mode_enabled(use_database()):
+        return _demo_user_list()
+    raise HTTPException(status_code=503, detail="Base de datos no disponible")
 
 
 @router.post("", response_model=UserOut, status_code=201)
 def create_user(
     body: UserCreate,
-    db: Session = Depends(get_db_session),
+    db: Session | None = Depends(get_db),
     _: Usuario = Depends(require_roles(MANAGER_ROLE)),
 ):
+    if db is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Crear usuarios requiere PostgreSQL. En modo demo use las cuentas predefinidas.",
+        )
     rol = body.rol.strip().upper()
     if rol not in ASSIGNABLE_ROLES:
         raise HTTPException(
@@ -151,9 +177,19 @@ def delete_user(
 def list_access_history(
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=200),
-    db: Session = Depends(get_db_session),
+    db: Session | None = Depends(get_db),
     _: Usuario = Depends(require_roles(MANAGER_ROLE)),
 ):
+    if db is None:
+        return {
+            "items": [],
+            "total": 0,
+            "page": page,
+            "page_size": page_size,
+            "pages": 1,
+            "demo_mode": True,
+            "mensaje": "Historial de accesos disponible con PostgreSQL.",
+        }
     total = db.query(HistorialAcceso).count()
     rows = (
         db.query(HistorialAcceso)
