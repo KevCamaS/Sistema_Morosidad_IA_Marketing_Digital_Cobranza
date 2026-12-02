@@ -19,17 +19,24 @@ PostgreSQL es **opcional**. Sin Postgres el sistema arranca en **modo demo** (Ex
 
 ---
 
-## Instalación para un compañero (otra PC)
+## Cómo compartirlo con un compañero (recomendado)
+
+**Sin instalar nada en su PC:** despliega una vez en Render + Vercel y mándale el link web.
+
+📘 Guía paso a paso: **[GUIA_DESPLIEGUE.md](GUIA_DESPLIEGUE.md)**
+
+Cuando esté publicado:
+- Web: `https://tu-app.vercel.app`
+- Login: `gerente.rentas` / `Rentas2026!`
+
+---
+
+## Instalación local (solo si quieres desarrollar en tu PC)
 
 ```powershell
 git clone https://github.com/KevCamaS/Sistema_Morosidad_IA_Marketing_Digital_Cobranza.git
 cd Sistema_Morosidad_IA_Marketing_Digital_Cobranza
 INSTALAR_LOCAL.bat
-```
-
-Luego:
-
-```powershell
 INICIAR_DEMO_FERIA.bat
 ```
 

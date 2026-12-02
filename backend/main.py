@@ -36,10 +36,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+_cors_wildcard = ALLOWED_ORIGINS == ["*"]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS + ["*"] if not ALLOWED_ORIGINS else ALLOWED_ORIGINS,
-    allow_credentials=True,
+    allow_origins=["*"] if _cors_wildcard else ALLOWED_ORIGINS,
+    # JWT va en header Authorization; no hace falta cookies cross-site
+    allow_credentials=not _cors_wildcard,
     allow_methods=["*"],
     allow_headers=["*"],
 )
