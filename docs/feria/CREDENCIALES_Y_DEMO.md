@@ -1,46 +1,28 @@
-# Demo lista para feria
+# Cómo correr el sistema en otra PC
 
-## Arranque rápido
-
-Doble clic en `INICIAR_DEMO_FERIA.bat` (raíz del proyecto) o:
+## 1. Clonar
 
 ```powershell
-cd "D:\Kevcs\Documentos\Kevin Docs\Sistema_Morosidad_IA_Marketing_Digital_Cobranza\backend"
-python -m uvicorn main:app --host 127.0.0.1 --port 8000
-
-# otra terminal
-cd "..\frontend"
-npm run dev
+git clone https://github.com/KevCamaS/Sistema_Morosidad_IA_Marketing_Digital_Cobranza.git
+cd Sistema_Morosidad_IA_Marketing_Digital_Cobranza
+INSTALAR_LOCAL.bat
+INICIAR_DEMO_FERIA.bat
 ```
 
-Abrir: http://127.0.0.1:5173
+## 2. Login
 
-## Credenciales (modo demo sin PostgreSQL)
+| Usuario | Clave |
+|---------|-------|
+| `gerente.rentas` | `Rentas2026!` |
 
-| Usuario | Clave | Rol |
-|---------|-------|-----|
-| `gerente.rentas` | `Rentas2026!` | Gerente (todo + campañas) |
-| `fiscalizacion` | `Fiscal2026!` | Fiscalización |
-| `recaudacion` | `Recaud2026!` | Recaudación + campañas |
-| `coactivo` | `Coactivo2026!` | Coactivo |
+URL: http://127.0.0.1:5173
 
-Sin PostgreSQL el sistema usa Excel sintético/limpio + predicciones en memoria + login demo. Es válido para la feria.
+## 3. Recorrido sugerido (stand / práctica)
 
-## Qué mostrar en el stand
+1. Dashboard — KPIs  
+2. Predicciones — riesgo ALTO/MEDIO/BAJO  
+3. Campañas IA — generar campaña y ver métricas  
 
-1. **Dashboard** — KPIs y morosidad por zona  
-2. **Predicciones** — riesgo ALTO/MEDIO/BAJO (ML)  
-3. **Campañas IA** — segmentar → mensajes personalizados → métricas sintéticas  
-4. Mapa analítico por zona (demo en Campañas)
+## Nota
 
-## LLM opcional (Groq gratis)
-
-1. Crear clave en https://console.groq.com/keys  
-2. En `backend/.env`: `GROQ_API_KEY=tu_clave`  
-3. Reiniciar API. Si no hay clave, se usan plantillas seguras (el módulo igual funciona).
-
-## Formatos de inscripción
-
-Ver `docs/feria/README_ENTREGA.md`  
-Copias en Descargas: `Feria_DOC_...docx` y `Feria_PPT_...pptx`  
-**Completar solo el nombre del docente** antes de entregar.
+Sin PostgreSQL el sistema usa Excel + usuarios demo. Es suficiente para compartir el proyecto entre compañeros.

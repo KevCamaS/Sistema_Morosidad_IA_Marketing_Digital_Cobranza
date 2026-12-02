@@ -20,3 +20,7 @@ Thumbs.db
 !backend/data/campanas_resultados_sinteticos.xlsx
 backend/data/campanas_store.json
 backend/uploads/
+
+# Temporales de generación de informes
+docs/feria/_dump*
+docs/feria/__pycache__/

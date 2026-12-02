@@ -25,22 +25,25 @@ Sistema inteligente de predicción de morosidad tributaria con IA aplicada al ma
 
 | Archivo | Descripción |
 |---------|-------------|
-| `FORMATO_DOC_VII_Jornada_COMPLETO.docx` | Informe completo Word (portada UNDC + índice + capítulos I–III, referencias y anexos) |
-| `FORMATO_PPT_VII_Jornada_COMPLETO.pptx` | Presentación PowerPoint (6 diapositivas UNDC con contenido) |
-| Copia en Descargas: `Feria_DOC_Morosidad_IA_Marketing_Cobranza.docx` | Mismo informe, nombre corto |
-| Copia en Descargas: `Feria_PPT_Morosidad_IA_Marketing_Cobranza.pptx` | Misma presentación, nombre corto |
+| `FORMATO_DOC_VII_Jornada_COMPLETO.docx` | Informe Word (portada UNDC + capítulos I–III, figuras incrustadas, referencias con hipervínculos) |
+| `FORMATO_PPT_VII_Jornada_COMPLETO.pptx` | Presentación (8 diapositivas; imágenes del sistema en contenido) |
+| `D:\Kevcs\Descargas\Feria_DOC_Morosidad_IA_Marketing_Cobranza.docx` | Copia del informe en Descargas |
+| `D:\Kevcs\Descargas\Feria_PPT_Morosidad_IA_Marketing_Cobranza.pptx` | Copia de la presentación en Descargas |
+
+## Verificación automática (última generación)
+
+- Palabras aprox. en DOC: **1813**
+- Imágenes incrustadas en DOC: **10**
+- Hipervínculos en referencias DOC: **11**
+- Imágenes en PPT: **11**
 
 ## Qué debe completar el equipo
 
-1. Sustituir el marcador del **docente** en Word y PowerPoint por el nombre real del profesor del curso.
-2. Verificar ciclo, turno y sección en la línea del **curso** si la facultad publica la nomenclatura oficial distinta a `X – N – A1`.
-3. Adjuntar anexos gráficos (capturas, diagrama) al stand o al PDF de respaldo si el jurado lo solicita.
+1. Sustituir el marcador del **docente** en Word y PowerPoint.
+2. Confirmar ciclo, turno y sección del **curso** con la nomenclatura oficial de la facultad.
+3. Llevar al stand capturas adicionales o video corto de la demo si el jurado lo solicita.
 
-## Cómo abrir
-
-- **Word:** doble clic en el `.docx` o Microsoft Word / LibreOffice Writer.
-- **PowerPoint:** doble clic en el `.pptx` o Microsoft PowerPoint / LibreOffice Impress.
-- **Regenerar** desde plantillas oficiales (sin tocar las plantillas en Descargas):
+## Regenerar
 
 ```powershell
 cd "D:\Kevcs\Documentos\Kevin Docs\Sistema_Morosidad_IA_Marketing_Digital_Cobranza"
@@ -51,3 +54,9 @@ python docs/feria/generar_entrega_feria.py
 
 - `D:\Kevcs\Descargas\1794861272913-614929064-1783978769599-404618994-2-FORMATO-DOC-VII-Jornada-.docx`
 - `D:\Kevcs\Descargas\1794861272055-339300988-1783978769710-183916855-3-FORMATO-PPT-VII-Jornada-.pptx`
+
+## Demo local
+
+- Script: `INICIAR_DEMO_FERIA.bat`
+- Usuario: `gerente.rentas` / `Rentas2026!`
+- Repositorio: https://github.com/KevCamaS/Sistema_Morosidad_IA_Marketing_Digital_Cobranza

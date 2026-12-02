@@ -1,51 +1,52 @@
 @echo off
 chcp 65001 >nul
-title MDNI - Instalacion local
+title Instalacion - Morosidad IA Marketing Cobranza
 echo.
 echo ============================================
-echo   INSTALACION LOCAL - Sistema MDNI
+echo   INSTALACION LOCAL (equipo / otra PC)
 echo ============================================
 echo.
 
 cd /d "%~dp0"
 
-echo [1/3] Instalando dependencias backend...
+echo [1/3] Dependencias backend (Python)...
 cd backend
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 if errorlevel 1 goto error
 
 echo.
-echo [2/3] Instalando dependencias frontend...
+echo [2/3] Dependencias frontend (Node)...
 cd ..\frontend
 call npm install
 if errorlevel 1 goto error
 
 echo.
-echo [3/3] Verificando configuracion...
+echo [3/3] Archivo .env...
 cd ..\backend
 if not exist ".env" (
     copy .env.example .env >nul
-    echo Se creo backend\.env — edite su contraseña PostgreSQL antes de continuar.
+    echo Se creo backend\.env ^(DEMO_MODE=auto; Postgres opcional^).
 ) else (
     echo backend\.env ya existe.
 )
 
 echo.
 echo ============================================
-echo   Instalacion completada
+echo   Listo
 echo ============================================
 echo.
-echo Pasos siguientes:
-echo   1. PostgreSQL corriendo con base de datos "mdni"
-echo   2. Ejecutar scripts SQL en backend\sql\ (ver README.md)
-echo   3. Ejecutar backend\SEED_USUARIOS.bat
-echo   4. Ejecutar INICIAR_SISTEMA.bat
+echo Siguiente paso:
+echo   Ejecutar INICIAR_DEMO_FERIA.bat
+echo   Abrir http://127.0.0.1:5173
+echo   Login: gerente.rentas / Rentas2026!
+echo.
+echo PostgreSQL NO es obligatorio para la demo.
 echo.
 pause
 exit /b 0
 
 :error
 echo.
-echo ERROR en la instalacion. Revise los mensajes anteriores.
+echo ERROR en la instalacion. Revise Python/Node e internet.
 pause
 exit /b 1

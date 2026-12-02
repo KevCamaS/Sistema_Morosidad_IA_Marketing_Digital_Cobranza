@@ -1,42 +1,65 @@
-# MDNI — Sistema de Morosidad Tributaria
-# Municipalidad Distrital de Nuevo Imperial
+# Morosidad + IA Marketing Digital de Cobranza
 
-## Requisitos
+Sistema académico full-stack: predicción de morosidad tributaria (ML), dashboard analítico y **módulo de campañas IA** (segmentar → mensaje → medir).
 
-- **Python 3.11+**
-- **Node.js 18+**
-- **PostgreSQL 15+** con base de datos `mdni` creada
+**Repositorio:** https://github.com/KevCamaS/Sistema_Morosidad_IA_Marketing_Digital_Cobranza
+
+> Copia independiente de un proyecto RSU. Datos de demostración **sintéticos**. No modifica el repositorio municipal original.
+
+---
+
+## Requisitos (cualquier PC del equipo)
+
+- Windows 10/11
+- **Python 3.11+** (`python --version`)
+- **Node.js 18+** (`node --version`)
 - **Git**
 
-## Instalación rápida (compañero del equipo)
+PostgreSQL es **opcional**. Sin Postgres el sistema arranca en **modo demo** (Excel + login demo + campañas).
+
+---
+
+## Instalación para un compañero (otra PC)
 
 ```powershell
-git clone https://github.com/KevCamaS/mdni---sistema---morosidad.git
-cd mdni---sistema---morosidad
+git clone https://github.com/KevCamaS/Sistema_Morosidad_IA_Marketing_Digital_Cobranza.git
+cd Sistema_Morosidad_IA_Marketing_Digital_Cobranza
 INSTALAR_LOCAL.bat
 ```
 
 Luego:
 
-1. Editar `backend/.env` con la contraseña de PostgreSQL (copiar desde `.env.example`).
-2. Ejecutar en pgAdmin los SQL en orden:
-   - `backend/sql/002_roles_usuarios.sql`
-   - `backend/sql/003_historial_accesos.sql`
-   - *(Los datos y DDL principal se cargan desde los scripts del proyecto RSU — ver equipo.)*
-3. Ejecutar `backend/SEED_USUARIOS.bat` para crear los 4 usuarios beneficiarios.
-4. Ejecutar `INICIAR_SISTEMA.bat`.
-5. Abrir **http://127.0.0.1:5173**
+```powershell
+INICIAR_DEMO_FERIA.bat
+```
 
-## Instalación manual
+Abrir: **http://127.0.0.1:5173**
+
+### Credenciales demo
+
+| Usuario | Contraseña | Rol |
+|---------|------------|-----|
+| `gerente.rentas` | `Rentas2026!` | Acceso completo (incluye Campañas IA) |
+| `fiscalizacion` | `Fiscal2026!` | Fiscalización |
+| `recaudacion` | `Recaud2026!` | Recaudación + campañas |
+| `coactivo` | `Coactivo2026!` | Coactivo |
+
+### Qué mostrar
+
+1. **Dashboard** — KPIs y morosidad por zona  
+2. **Predicciones** — riesgo ALTO / MEDIO / BAJO (Random Forest)  
+3. **Campañas IA** — segmentar, generar mensajes, ver métricas  
+
+---
+
+## Instalación manual (si los .bat fallan)
 
 ```powershell
 # Backend
 cd backend
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 copy .env.example .env
-# Editar .env con DATABASE_URL
-python scripts/seed_users.py
-python main.py
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
 
 # Frontend (otra terminal)
 cd frontend
@@ -44,37 +67,51 @@ npm install
 npm run dev
 ```
 
-## Usuarios beneficiarios
+Health check: http://127.0.0.1:8000/api/health  
+Debe responder `"demo_mode": true` si no hay PostgreSQL.
 
-| Usuario | Contraseña | Perfil |
-|---------|------------|--------|
-| gerente.rentas | Rentas2026! | Gerente del Área de Rentas |
-| fiscalizacion | Fiscal2026! | Subgerente de Fiscalización |
-| recaudacion | Recaud2026! | Subgerente de Recaudación |
-| coactivo | Coactivo2026! | Subgerente de Coactivo |
+---
+
+## PostgreSQL (opcional, más adelante)
+
+1. Crear BD `mdni`  
+2. Ejecutar `backend/sql/001_ddl_mdni.sql` y luego `002`, `003`, `004`  
+3. Configurar `DATABASE_URL` en `backend/.env`  
+4. `python backend/scripts/seed_users.py`  
+5. Poner `DEMO_MODE=0` si quieres forzar solo BD  
+
+---
 
 ## Estructura
 
 ```
-backend/          API FastAPI + ML + ETL
-frontend/         Dashboard React + Vite
-INICIAR_SISTEMA.bat    Levanta backend + frontend
-INSTALAR_LOCAL.bat     Instala dependencias
-DEPLOY_HOSTING.md      Guía para producción (Render + Vercel)
+backend/     API FastAPI + ETL + ML + campañas
+frontend/    React + Vite + Tailwind + ECharts
+docs/        Manuales + docs/feria (informe y PPT)
+INICIAR_DEMO_FERIA.bat   Arranque recomendado para el equipo
+INSTALAR_LOCAL.bat       Instala Python/Node deps
+DEPLOY_HOSTING.md        Render + Vercel
 ```
+
+---
 
 ## Stack
 
-React · Vite · Tailwind · FastAPI · PostgreSQL · Scikit-learn
+Python · FastAPI · React 18 · Vite · Tailwind · ECharts · scikit-learn · PostgreSQL (opcional) · Groq opcional (`GROQ_API_KEY`)
 
-## Manual de usuario
+---
 
-Archivos en `docs/`:
-- `01_Manual_Usuario_MDNI.docx`
-- `01_Manual_Usuario_MDNI.pdf`
+## Documentación de feria
 
-Regenerar: `python docs/generar_manual_usuario.py`
+- Informe: `docs/feria/Informe_Feria_UNDC_Listo_Subir.docx`  
+- PPT / formatos: `docs/feria/`  
+- Guía rápida demo: `docs/feria/CREDENCIALES_Y_DEMO.md`  
 
-## Hosting
+---
 
-Ver `DEPLOY_HOSTING.md` para despliegue en Render + Vercel.
+## Actualizar el código en la PC del compañero
+
+```powershell
+cd Sistema_Morosidad_IA_Marketing_Digital_Cobranza
+git pull
+```
