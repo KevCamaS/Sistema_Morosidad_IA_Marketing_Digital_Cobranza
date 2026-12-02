@@ -21,6 +21,8 @@ Thumbs.db
 backend/data/campanas_store.json
 backend/uploads/
 
-# Temporales de generación de informes
+# Temporales / scripts internos de generación (no van al repo público)
 docs/feria/_dump*
 docs/feria/__pycache__/
+*.bat
+!backend/scripts/

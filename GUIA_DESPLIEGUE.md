@@ -163,5 +163,4 @@ Opcional: también el health del API
 3. Probar login en la URL de Vercel  
 4. Compartir solo el link de Vercel + credenciales  
 
-Documentación técnica adicional: `DEPLOY_HOSTING.md`  
 Repo: https://github.com/KevCamaS/Sistema_Morosidad_IA_Marketing_Digital_Cobranza
